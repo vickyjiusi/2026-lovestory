@@ -1,0 +1,747 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; base-uri 'none';form-action 'none'">
+<title>ROOM 2026</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#213a3b;--paper:#fffbec;--serif:"Songti SC","STSong",SimSun,serif}
+body{margin:0;background:#d5dfda;color:var(--ink);font:14px "PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;user-select:none}
+button,input{font:inherit;color:inherit;cursor:pointer}button{border:0;background:none;min-width:44px;min-height:44px;padding:0}button:hover{filter:brightness(1.09)}
+button:focus-visible,input:focus-visible{outline:3px solid #df774c;outline-offset:3px}
+main{height:100vh;height:100dvh;position:relative;isolation:isolate;overflow:hidden;touch-action:none}
+#garden,#grain,#strip{inset:0;position:absolute;width:100%;height:100%;pointer-events:none}
+#grain{opacity:.18;mix-blend-mode:soft-light}
+header,footer{position:absolute;display:flex;align-items:center;justify-content:space-between;left:4.4%;width:91.2%}
+header{top:max(env(safe-area-inset-top),2.4%);font:12px Georgia,serif;letter-spacing:.23em}
+#map{display:flex;gap:12px;align-items:center;letter-spacing:.12em;font:13px var(--serif)}
+#map i{display:inline-block;width:24px;height:8px;border-block:1px solid}
+#player{display:flex;align-items:center;margin-left:auto;margin-right:clamp(12px,3vw,44px);gap:8px;letter-spacing:normal}
+#toggle{display:flex;gap:7px;align-items:center;justify-content:center;font:13px var(--serif)}
+#toggle i{display:inline-block;border-left:9px solid currentColor;border-block:6px solid transparent;width:9px;height:12px}
+#toggle[aria-pressed=true] i{border:0;border-inline:3px solid currentColor}
+#volume{accent-color:currentColor;appearance:none;width:clamp(44px,11vw,88px);background:transparent;margin:0;height:44px;touch-action:none}
+#volume::-webkit-slider-runnable-track{background:currentColor;height:1px}
+#volume::-webkit-slider-thumb{appearance:none;width:10px;height:10px;border-radius:50%;margin-top:-4.5px;background:currentColor}
+#volume::-moz-range-track{height:1px;background:currentColor}
+#volume::-moz-range-thumb{background:currentColor;border:0;width:10px;height:10px}
+dialog #player{position:absolute;left:4%;top:3%;z-index:3}
+@media(max-height:535px) and (min-width:550px){header #volume{display:none}}
+#title{position:absolute;top:10.8%;width:100%;text-align:center;pointer-events:none}
+h1{font:400 clamp(24px,min(4.5vw,5.8vh),72px)/1.25 var(--serif);margin:0;letter-spacing:.14em;text-indent:.14em}
+#caption{font:clamp(13px,1.95vh,20px)/1.6 var(--serif);letter-spacing:.09em;margin:1.35vh auto 0;width:94%;text-wrap:balance}
+#strip{perspective:1200px}
+.frame{position:absolute;left:50%;top:51%;display:block;padding:clamp(4px,.72vh,10px);background:#fffaf0;box-shadow:1px 2px 3px #33281426,0 16px 36px #1e221f33;pointer-events:auto;will-change:transform;cursor:zoom-in;min-height:0;min-width:0}
+.frame img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#cat{position:absolute;transform:translate(-50%,-100%);aspect-ratio:1;cursor:pointer;touch-action:none;overflow:visible}
+#cat::before{content:"";background:radial-gradient(ellipse,#1713086e 4%,#2e211938 41%,transparent 70%);width:108%;height:14%;position:absolute;bottom:-1%;left:-7%;transform:rotate(-4deg)}
+#cat canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#cat::after{content:"呼噜…";font:15px var(--serif);letter-spacing:.11em;color:#fff9de;text-shadow:0 1px 4px #303131,0 0 8px #323637;position:absolute;top:17%;left:26%;transform:translate(-50%,0);opacity:0;transition:opacity .35s,transform .5s;white-space:nowrap;pointer-events:none}
+#cat.pet::after{opacity:1;transform:translate(-50%,-12px)}
+footer{bottom:max(3.2%,env(safe-area-inset-bottom));gap:clamp(10px,2vw,36px);color:var(--paper)}
+#when{font:italic clamp(17px,2.4vw,32px) Georgia;white-space:nowrap;font-variant-numeric:tabular-nums}
+#next,#start{background:var(--paper);color:#203630;border-radius:100px;min-width:125px;padding:0 20px;letter-spacing:.12em;min-height:46px;font-size:13px}
+#next:hover,#start:hover{background:#ffe2b3}#back{font:24px Georgia}
+#progress{min-width:0;flex:1;appearance:none;height:44px;margin:0;background:transparent;touch-action:none}
+#progress::-webkit-slider-runnable-track{height:1px;background:#fff9e384}
+#progress::-webkit-slider-thumb{appearance:none;margin-top:-7px;width:15px;height:15px;border-radius:50%;background:var(--paper)}
+#progress::-moz-range-track{height:1px;background:#fff9e384}
+#progress::-moz-range-thumb{border:none;background:var(--paper)}
+#hint{position:absolute;bottom:13.4%;left:50%;transform:translateX(-50%);letter-spacing:.12em;white-space:nowrap;color:#fffbea;font-size:12px;text-shadow:0 1px 4px #192323;min-height:34px}
+#hint:empty{display:none}
+#extra{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);width:100%;text-align:center;pointer-events:none}
+#extra button{pointer-events:auto}
+#calls{width:min(88vw,710px);margin:auto;color:#fffbee;pointer-events:auto;touch-action:pan-y}
+#extra:has(#calls){top:52%}
+#calls button{font:14px var(--serif);padding:0 14px;min-height:44px}
+#kinds,#callNav{display:flex;justify-content:center;align-items:center;gap:1vw}
+#kinds button{border-bottom:1px solid #fff2d738}
+#kinds [aria-pressed=true]{color:#ffe1ab;border-color:currentColor}
+#total{display:flex;flex-direction:column;align-items:center;margin:1.8vh 0 .6vh}
+#total small{color:#e9e7db;font:13px var(--serif);letter-spacing:.15em}
+#total strong{font:clamp(32px,min(7.2vh,12vw),70px)/1.2 Georgia,serif;letter-spacing:.05em;color:#fff6de;font-variant-numeric:tabular-nums}
+#connection{position:relative;height:clamp(58px,15vh,167px)}
+#connection canvas,#connection input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#phoneLine{opacity:.001;touch-action:none;cursor:ew-resize}
+#connection:focus-within{outline:1px dotted #fff6de}
+#callRecord{font:clamp(13px,min(2.6vh,4vw),20px) Georgia,var(--serif);white-space:nowrap}
+#callNav button{font-size:25px}#callNav #peak{font:13px var(--serif);color:#ffe1ab;letter-spacing:.08em}
+main:has(#calls) #hint{font-size:11px;letter-spacing:0}
+@media(max-height:530px){
+ #extra:has(#calls){top:51%}#total{margin:0;flex-direction:row;justify-content:center;gap:10px}#total strong{font-size:25px}
+ #calls button{min-height:34px}#connection{height:14vh}
+}
+#words{display:flex;flex-direction:column;align-items:center;gap:1.1vh}
+#words button{font:clamp(18px,3.4vh,42px) var(--serif);letter-spacing:.23em;min-height:6.4vh;text-shadow:0 0 8px #fff9df;padding:0 26px}
+#words small{font:16px Georgia;letter-spacing:.08em}
+#words button.active{color:#9b3c26}
+#words button.active:before{content:"✳ ";font-size:14px}
+#words button:hover{transform:scale(1.08)}
+dialog{width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0;padding:0;background:#152628f7;color:var(--paper);overscroll-behavior:contain}
+dialog::backdrop{background:#162928aa}
+.close{position:absolute;top:3%;right:4%;font-size:30px;z-index:2}
+#large{width:100%;height:100%;object-fit:contain;padding:max(8vh,calc(3vh + 46px)) 3vw 12vh;display:block;touch-action:pinch-zoom}
+#view nav{position:absolute;bottom:2vh;left:0;width:100%;display:flex;align-items:center;justify-content:center;gap:20px}
+nav button{font-size:24px}#info{font:14px var(--serif);letter-spacing:.08em}
+#route{padding:max(9vh,calc(3vh + 52px)) 8% 0;background:#213431fa;overflow:hidden}
+#route[open]{display:flex;flex-direction:column}
+#route h2{font:clamp(21px,4vh,30px) var(--serif);letter-spacing:.12em;margin:0 auto 18px;width:100%;max-width:740px}
+#stops{margin:0 auto;width:100%;max-width:740px;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding-bottom:4vh;scrollbar-width:thin;scrollbar-color:#fffbec73 transparent}
+#stops button{flex-shrink:0}
+#stops button{text-align:left;border-top:1px solid #ffffff2b;font:17px var(--serif);min-height:60px}
+#stops small{display:inline-block;font:italic 14px Georgia;color:#dbcc9f;width:6.5em}
+#stops button[aria-current=true]{color:#ffd198}
+#stops button[aria-current=true]::after{content:"·  此刻";font:12px var(--serif);padding-left:1em}
+#info{text-align:center;text-wrap:balance;line-height:1.7}
+@media(max-width:650px){
+ header{font-size:10px}#title{top:11.4%}h1{font-size:clamp(23px,6.85vw,36px);letter-spacing:.09em}#caption{font-size:13px;letter-spacing:.025em;width:95%}
+ #stops{grid-template-columns:1fr}#stops button{min-height:50px}#next{min-width:92px;padding:0 11px;font-size:12px;letter-spacing:.04em}footer{gap:6px}#hint{font-size:11px;bottom:13%}
+ #when{font-size:17px}#info{font-size:12px}#view nav{gap:8px}
+}
+@media(max-height:535px){header{top:1%;font-size:9px}#title{top:4.6%}h1{font-size:21px}#caption{font-size:12px;margin-top:.5vh}footer{bottom:0}#hint{bottom:12%;min-height:28px}#words{gap:0}#words button{font-size:16px;min-height:7.3vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#title.callTitle{display:flex;flex-direction:column-reverse;align-items:center;gap:.7vh}
+.callTitle #caption{margin:0;letter-spacing:.08em}
+.callTitle h1{font-size:min(5.25vw,3.65vh,36px);white-space:nowrap;letter-spacing:.035em;text-indent:0}
+.callTitle h1 strong{font:normal min(12vw,8.65vh,88px)/1.09 Georgia,serif;color:#ffe3ae;letter-spacing:.025em;vertical-align:-.065em}
+main:has(#calls) #total strong{font-size:min(8.4vw,4.8vh,44px)}
+@media(max-height:535px){#title.callTitle{top:2%;gap:0}.callTitle h1{font-size:16px}.callTitle h1 strong{font-size:32px}main:has(#calls) #total strong{font-size:22px}}
+</style>
+<main>
+<canvas id="garden"></canvas><div id="grain"></div><div id="strip"></div>
+<div id="extra"></div>
+<button id="cat" aria-label="摸摸小猫" title="摸摸我">
+<canvas id="sit" width="1254" height="1254"></canvas></button>
+<header><span>ROOM &nbsp; 2026</span><div id="player"><button id="toggle" aria-pressed="false" aria-label="播放音乐"><i aria-hidden="true"></i><span>音乐</span></button><input type="range" id="volume" min="0" max="100" value="30" aria-label="音乐音量"></div><button id="map">回看 <i></i></button></header>
+<div id="title" aria-live="polite"><h1></h1><div id="caption"></div></div>
+<button id="hint"></button>
+<footer><output id="when"></output><input type="range" id="progress" min="0" step=".01" value="0" aria-label="走过这一年"><button id="back" aria-label="上一步">←</button><button id="next"></button></footer>
+</main>
+<dialog id="route"><button class="close" aria-label="关闭">×</button><h2>回到哪一刻？</h2><div id="stops"></div></dialog>
+<dialog id="view"><button class="close" aria-label="关闭大图">×</button><img id="large" alt="回忆照片"><nav><button id="prevPic" aria-label="上一张">←</button><span id="info"></span><button id="nextPic" aria-label="下一张">→</button></nav></dialog>
+<audio id="bgm" preload="metadata" loop src="assets/music.mp3"></audio>
+<script>
+const photos=[{"w": 1200, "h": 1600, "date": "01.11", "time": "14:37:08", "scene": "jan", "src": "assets/photo-01.jpg"}, {"w": 1200, "h": 1600, "date": "01.11", "time": "21:09:13", "scene": "jan", "src": "assets/photo-02.jpg"}, {"w": 1200, "h": 1600, "date": "01.27", "time": "14:11:08", "scene": "jan2", "src": "assets/photo-03.jpg"}, {"w": 1200, "h": 1600, "date": "01.27", "time": "14:49:03", "scene": "jan2", "src": "assets/photo-04.jpg"}, {"w": 1600, "h": 1200, "date": "04.04", "time": "17:20:51", "scene": "jx", "src": "assets/photo-05.jpg"}, {"w": 1200, "h": 1600, "date": "04.05", "time": "12:19:39", "scene": "jx", "src": "assets/photo-06.jpg"}, {"w": 1600, "h": 1200, "date": "04.05", "time": "13:08:16", "scene": "jx", "src": "assets/photo-07.jpg"}, {"w": 1200, "h": 1600, "date": "04.06", "time": "11:04:03", "scene": "jx", "src": "assets/photo-08.jpg"}, {"w": 1200, "h": 1600, "date": "04.06", "time": "18:11:45", "scene": "jx", "src": "assets/photo-09.jpg"}, {"w": 1600, "h": 1200, "date": "04.06", "time": "21:45:18", "scene": "jx", "src": "assets/photo-10.jpg"}, {"w": 1200, "h": 1600, "date": "04.06", "time": "22:39:20", "scene": "jx", "src": "assets/photo-11.jpg"}, {"w": 1200, "h": 1600, "date": "04.07", "time": "12:16:17", "scene": "jx", "src": "assets/photo-12.jpg"}, {"w": 1600, "h": 1200, "date": "05.16", "time": "17:33:35", "scene": "sh", "src": "assets/photo-13.jpg"}, {"w": 1200, "h": 1600, "date": "05.20", "time": "19:14:11", "scene": "sh", "src": "assets/photo-14.jpg"}, {"w": 1200, "h": 1600, "date": "05.20", "time": "20:16:43", "scene": "sh", "src": "assets/photo-15.jpg"}, {"w": 1200, "h": 1600, "date": "05.22", "time": "21:47:21", "scene": "sh", "src": "assets/photo-16.jpg"}, {"w": 1200, "h": 1600, "date": "05.22", "time": "22:45:29", "scene": "sh", "src": "assets/photo-17.jpg"}, {"w": 1200, "h": 1600, "date": "05.23", "time": "14:51:08", "scene": "sh", "src": "assets/photo-18.jpg"}, {"w": 1200, "h": 1600, "date": "07.25", "time": "19:09:31", "scene": "yy1", "src": "assets/photo-19.jpg"}, {"w": 1200, "h": 1600, "date": "07.26", "time": "16:09:16", "scene": "yy1", "src": "assets/photo-20.jpg"}, {"w": 1200, "h": 1600, "date": "07.26", "time": "22:29:38", "scene": "yy1", "src": "assets/photo-21.jpg"}, {"w": 1200, "h": 1600, "date": "07.27", "time": "03:23:29", "scene": "yy1", "src": "assets/photo-22.jpg"}, {"w": 1600, "h": 1200, "date": "09.02", "time": "05:11:53", "scene": "yy2", "src": "assets/photo-23.jpg"}, {"w": 1600, "h": 1200, "date": "09.02", "time": "05:18:53", "scene": "yy2", "src": "assets/photo-24.jpg"}, {"w": 1200, "h": 1600, "date": "09.02", "time": "18:45:39", "scene": "yy2", "src": "assets/photo-25.jpg"}, {"w": 1200, "h": 1600, "date": "09.03", "time": "17:36:42", "scene": "yy2", "src": "assets/photo-26.jpg"}, {"w": 1200, "h": 1600, "date": "09.03", "time": "18:00:50", "scene": "yy2", "src": "assets/photo-27.jpg"}, {"w": 1600, "h": 1200, "date": "09.03", "time": "23:06:33", "scene": "yy2", "src": "assets/photo-28.jpg"}, {"w": 1200, "h": 1600, "date": "09.04", "time": "14:31:33", "scene": "yy2", "src": "assets/photo-29.jpg"}, {"w": 1200, "h": 1600, "date": "09.04", "time": "15:37:59", "scene": "yy2", "src": "assets/photo-30.jpg"}, {"w": 1200, "h": 1600, "date": "09.04", "time": "18:47:33", "scene": "yy2", "src": "assets/photo-31.jpg"}, {"w": 1200, "h": 1600, "date": "09.05", "time": "07:56:05", "scene": "yy2", "src": "assets/photo-32.jpg"}, {"w": 1200, "h": 1600, "date": "09.24", "time": "23:12:13", "scene": "sept", "src": "assets/photo-33.jpg"}, {"w": 1200, "h": 1600, "date": "10.25", "time": "20:40:38", "scene": "sh2", "src": "assets/photo-34.jpg"}, {"w": 1200, "h": 1600, "date": "10.25", "time": "20:40:38", "scene": "sh2", "src": "assets/photo-35.jpg"}, {"w": 1600, "h": 1200, "date": "10.25", "time": "21:15:46", "scene": "sh2", "src": "assets/photo-36.jpg"}, {"w": 1200, "h": 1600, "date": "10.26", "time": "12:51:59", "scene": "flowers", "src": "assets/photo-37.jpg"}, {"w": 1200, "h": 1600, "date": "10.26", "time": "15:54:19", "scene": "flowers", "src": "assets/photo-38.jpg"}, {"w": 1600, "h": 1200, "date": "10.26", "time": "15:55:33", "scene": "flowers", "src": "assets/photo-39.jpg"}, {"w": 1200, "h": 1600, "date": "10.26", "time": "15:59:53", "scene": "flowers", "src": "assets/photo-40.jpg"}, {"w": 1200, "h": 1600, "date": "10.26", "time": "16:03:32", "scene": "flowers", "src": "assets/photo-41.jpg"}, {"w": 1200, "h": 1600, "date": "10.26", "time": "16:07:02", "scene": "flowers", "src": "assets/photo-42.jpg"}, {"w": 1200, "h": 1600, "date": "10.26", "time": "16:19:21", "scene": "flowers", "src": "assets/photo-43.jpg"}, {"w": 1200, "h": 1600, "date": "10.26", "time": "16:47:42", "scene": "flowers", "src": "assets/photo-44.jpg"}, {"w": 1200, "h": 1600, "date": "10.26", "time": "16:57:28", "scene": "flowers", "src": "assets/photo-45.jpg"}, {"w": 1600, "h": 1200, "date": "12.06", "time": "00:27:04", "scene": "gift", "src": "assets/photo-46.jpg"}, {"w": 1600, "h": 1200, "date": "12.10", "time": "14:39:22", "scene": "cake", "src": "assets/photo-47.jpg"}, {"w": 1600, "h": 1200, "date": "12.10", "time": "14:42:13", "scene": "cake", "src": "assets/photo-48.jpg"}, {"w": 1200, "h": 1600, "date": "12.10", "time": "15:02:36", "scene": "cake", "src": "assets/photo-49.jpg"}, {"w": 1200, "h": 1600, "date": "12.10", "time": "16:23:27", "scene": "cake", "src": "assets/photo-50.jpg"}, {"w": 1200, "h": 1600, "date": "12.11", "time": "14:35:28", "scene": "zoo", "src": "assets/photo-51.jpg"}, {"w": 1200, "h": 1600, "date": "12.11", "time": "15:00:45", "scene": "zoo", "src": "assets/photo-52.jpg"}, {"w": 1200, "h": 1600, "date": "12.11", "time": "16:26:09", "scene": "zoo", "src": "assets/photo-53.jpg"}, {"w": 1600, "h": 1200, "date": "12.11", "time": "16:44:28", "scene": "zoo", "src": "assets/photo-54.jpg"}, {"w": 1600, "h": 1200, "date": "12.11", "time": "20:45:55", "scene": "zoo", "src": "assets/photo-55.jpg"}, {"w": 1200, "h": 1600, "date": "12.12", "time": "22:45:58", "scene": "nj", "src": "assets/photo-56.jpg"}, {"w": 1200, "h": 1600, "date": "12.12", "time": "22:46:04", "scene": "nj", "src": "assets/photo-57.jpg"}, {"w": 1200, "h": 1600, "date": "12.12", "time": "22:46:09", "scene": "nj", "src": "assets/photo-58.jpg"}, {"w": 1279, "h": 1706, "date": "南京", "time": "", "scene": "catface", "src": "assets/photo-59.jpg"}, {"w": 1200, "h": 1600, "date": "12.13", "time": "14:07:58", "scene": "shops", "src": "assets/photo-60.jpg"}, {"w": 1600, "h": 1200, "date": "12.13", "time": "16:17:42", "scene": "shops", "src": "assets/photo-61.jpg"}, {"w": 1200, "h": 1600, "date": "12.13", "time": "16:29:47", "scene": "shops", "src": "assets/photo-62.jpg"}, {"w": 1200, "h": 1600, "date": "12.13", "time": "17:04:10", "scene": "shops", "src": "assets/photo-63.jpg"}, {"w": 1200, "h": 1600, "date": "12.13", "time": "17:13:54", "scene": "shops", "src": "assets/photo-64.jpg"}, {"w": 1200, "h": 1600, "date": "12.13", "time": "18:12:18", "scene": "shops", "src": "assets/photo-65.jpg"}, {"w": 1200, "h": 1600, "date": "12.15", "time": "13:44:00", "scene": "snow", "src": "assets/photo-66.jpg"}, {"w": 1200, "h": 1600, "date": "12.15", "time": "13:44:05", "scene": "snow", "src": "assets/photo-67.jpg"}, {"w": 1600, "h": 1200, "date": "12.15", "time": "14:03:51", "scene": "snow", "src": "assets/photo-68.jpg"}, {"w": 1200, "h": 1600, "date": "12.15", "time": "15:56:25", "scene": "snow", "src": "assets/photo-69.jpg"}, {"w": 1600, "h": 1200, "date": "12.15", "time": "18:30:46", "scene": "snow", "src": "assets/photo-70.jpg"}, {"w": 1600, "h": 1200, "date": "12.15", "time": "19:00:54", "scene": "snow", "src": "assets/photo-71.jpg"}]
+const kittenTexture="assets/princess.png"
+
+
+
+
+const q=s=>document.querySelector(s), canvas=q('#garden'), ctx=canvas.getContext('2d'), range=q('#progress')
+const PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,clamp=n=>Math.min(1,Math.max(0,n))
+const smooth=(a,b,x)=>{let t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
+const mix=(a,b,t)=>a+(b-a)*t
+let seed=11
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+let w,h,dpr,U,c=ctx,p=0,target=0,press=null,raf=0
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function fill(color){c.fillStyle=color;c.fill()}
+function pen(color,weight){c.strokeStyle=color;c.lineWidth=weight;c.stroke()}
+function ellipse(x,y,a,b,col,r=0){c.beginPath();c.ellipse(x,y,a,b,r,0,TAU);fill(col)}
+function fade(x,y,x1,y1,...colors){let g=c.createLinearGradient(x,y,x1,y1);colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s));return g}
+function box(x,y,width,height,color){c.fillStyle=color;c.fillRect(x,y,width,height)}
+function path(d,col,weight=0){let line=new Path2D(d);if(weight){c.lineWidth=weight;c.strokeStyle=col;c.stroke(line)}else{c.fillStyle=col;c.fill(line)}}
+function noise(){
+ let b=document.createElement('canvas');b.width=b.height=180;let k=b.getContext('2d'),im=k.createImageData(180,180)
+ for(let i=0;i<im.data.length;i+=4){im.data[i]=im.data[i+1]=im.data[i+2]=random()*256;im.data[i+3]=255}
+ k.putImageData(im,0,0);q('#grain').style.backgroundImage='url('+b.toDataURL()+')'
+}
+function bloom(x,y,r,color,rot,squash=1){
+ c.save();c.translate(x,y);c.rotate(rot);c.scale(r,r*squash)
+ const n=8
+ for(let i=0;i<n;i++){
+ c.rotate(TAU/n)
+ c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-.16,-.18,-.53,-1.07,-.14,-.98);c.lineTo(-.03,-.91);c.quadraticCurveTo(.16,-1.12,.27,-.91);c.quadraticCurveTo(.38,-.56,0,0);fill(color)
+ path('M 0 0 L -.095 -.78 L .045 -.12 L .13 -.68 Z','#803d461c')
+ }
+ ellipse(0,0,.235,.235,'#a2522e');for(let i=0;i<10;i++)ellipse(.155*cos(i*.628),.155*sin(i*.628),.072,.072,i%2?'#e99b26':'#f9d458')
+ c.restore()
+}
+const colors=['#fff9dd','#fcf4df','#f5bc9d','#e57862','#ed967c','#fffbec','#ffc44c','#e8b7ba']
+function stem(x,y,height,r,color,wind,depth){
+ let l=wind*height,t=y-height
+ c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+l*.1,y-height*.63,x+l,t);pen(depth?'#344c39':'#86925f',Math.max(.7,r*.048))
+ for(let i=1;i<6;i++){
+ let f=i/7,dir=i%2===0?-1:1,xx=x+f*f*l,yy=y-height*f
+ let len=r*(1.5-f)+height*.065
+ ellipse(xx+dir*len*.65,yy-len*.47,len,len*.14,depth?['#2b503f','#567342','#78934f'][i%3]:'#819967',dir*-.65)
+ }
+ bloom(x+l,t,r,color,wind*1.3,.72+cos(height)*.22)
+}
+function landscape(side){
+ seed=7821+side*123
+ for(let j=0;j<4;j++){
+ c.beginPath();c.moveTo(-10,h)
+ for(let i=0;i<=110;i++){let x=i/100*w;c.lineTo(x,h*(.55+j*.048+sin(i*.081+side+j)*.032+cos(i*.181-j)*.009)+random()*U*.005)}
+ c.lineTo(w+20,h);fill(['#9cb3a888','#829d8b90','#788f67','#a1a350'][j])
+ }
+ for(let i=0;i<30;i++){
+ let x=random()*w,y=h*(.65+.06*random()),r=(.018+random()*.047)*U
+ ellipse(x,y,r*.27,r*1.56,'#576f56')
+ }
+}
+function arch(x,b,a,height){
+ c.beginPath();c.moveTo(x-a,b);c.lineTo(x-a,b-height+a);c.arc(x,b-height+a,a,PI,TAU);c.lineTo(x+a,b);c.closePath()
+}
+function windowView(side,x,b,a,height,s,rise){
+ c.save()
+ let edge=U*.013
+ c.shadowColor='#3c342845';c.shadowBlur=.034*U;c.shadowOffsetX=.014*U;c.shadowOffsetY=.025*U
+ arch(x+edge*.65,b,a+edge,height+edge);fill('#ac997f');c.shadowColor='transparent'
+ arch(x,b,a+edge,height+edge);fill(fade(x-a,0,x+a,0,'#fffae6','#fffefa','#eddec6'))
+ arch(x,b,a,height);fill('#a59681')
+ arch(x+edge*.52,b,a-edge*.52,height-edge*.58);c.clip()
+ let warm=side>0?1:s
+ box(0,0,w,h,fade(0,b-height,0,b,'#82b8cd','#f9ead0','#f1d79c'))
+ c.globalAlpha=warm;box(0,0,w,h,fade(0,b-height,0,b,'#e8a379','#ffe8b7','#fbd291'));c.globalAlpha=1
+ ellipse(x+a*(.32-.28*rise),b-height*(.72-.25*rise),a*.245,a*.245,'#fff8d9')
+ c.save();c.translate(x-w*.5,b-height*.39-h*.56);landscape(side<0&&s<.22?-1:1);c.restore()
+ seed=25+side
+ for(let i=0;i<42;i++){let xx=x-a+random()*a*2,sz=U*(.004+.013*random())
+ stem(xx,b+sz,.055*height+random()*height*.27,sz,colors[i%8],random()-.5,1)}
+ c.globalAlpha=1-s
+ box(x-a,b-height*.59,a*2,edge*.48,'#fff9e4');box(x,b-height,edge*.42,height,'#fff9e4')
+ c.restore()
+ box(x-a-edge*1.65,b-edge*.45,2*a+edge*3.3,edge*.95,'#fff8db')
+ box(x-a-edge*1.65,b+edge*.5,2*a+edge*3.3,edge*.52,'#b7a081')
+}
+function bow(x,y,r,k){
+ c.save();c.translate(x,y);c.scale(r,r);c.rotate(-.09)
+ for(let d of [-1,1]){
+ c.save();c.scale(d,1)
+ path('M 0 0 Q .25 .9 '+(.33+.25*k)+' 1.53 L .7 1.19 L .98 1.24 Q .46 .72 .15 -.05Z',fade(0,0,.8,1.2,'#832f2d','#d44734','#b6342b'))
+ path('M 0 0 C .44 -.44 1.35 -.97 1.18 -.14 C 1.09 .53 .91 .34 0 .07 Z',fade(0,0,1,-.55,'#b63428','#f07850','#ac2e20'))
+ path('M .1 .01 Q .64 -.29 1.08 -.25 Q .68 -.23 .1 .11 Z','#8f362e')
+ c.restore()}
+ ellipse(0,0,.19,.22,'#d54a32');c.restore()
+}
+function ribbon(left,right,y,s,rise){
+ let mid=w/2,cy=y+(.075-.14*s)*h
+ for(let d of [-1,1]){
+ let x=d<0?left:right
+ c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+d*U*.052,y+U*.064,mid+d*w*.09,cy-.032*h,mid,cy)
+ pen('#9a3329',U*.006);pen('#f67650',U*.0024)
+ }
+ bow(mid,cy,U*(.029+.008*s),rise)
+}
+const layers=[],flowers=[]
+function makeLayers(){
+ layers.length=0;flowers.length=0
+ for(let j=0;j<3;j++){
+ let b=document.createElement('canvas');b.width=canvas.width;b.height=canvas.height;c=b.getContext('2d');c.scale(dpr,dpr)
+ seed=51+j
+ let count=Math.round((j===0?325:j===1?105:48)*w/U)
+ for(let i=0;i<count;i++){
+ let x=random()*w,side=Math.pow(Math.abs(x/w-.5)*2,2),sz=U*(.004+.005*j)*(.55+random()*1.7)
+ let y=h*(.83+j*.09+random()*.10),ht=y-h*(.73+j*.057+random()*.078-side*random()*(.19+j*.055))
+ if(j===0)ellipse(x,y,sz*3,ht*1.08,'#74874a')
+ let col=Math.floor(random()*colors.length),wind=random()-.5
+ flowers.push({x:x+ht*wind,y:y-ht,j,col,sz})
+ stem(x,y,ht,sz,colors[col],wind,j>0)
+ }
+ layers.push(b)
+ }
+ c=ctx
+}
+
+const calls={"start": "01.02", "stop": "12.30", "items": [["01.02", "20:07", "voice", 60], ["01.03", "20:10", "voice", 14], ["01.04", "21:06", "voice", 638], ["01.05", "23:56", "voice", 5105], ["01.06", "18:45", "voice", 811], ["01.07", "20:47", "voice", 765], ["01.07", "21:33", "video", 2746], ["01.07", "23:17", "video", 6242], ["01.11", "00:38", "voice", 11265], ["01.11", "13:32", "voice", 132], ["01.12", "22:31", "voice", 633], ["01.13", "20:55", "voice", 909], ["01.15", "15:15", "voice", 205], ["01.17", "18:46", "voice", 5861], ["01.18", "00:08", "voice", 1955], ["01.18", "13:45", "voice", 471], ["01.18", "19:40", "voice", 1130], ["01.24", "18:19", "voice", 291], ["01.26", "13:52", "voice", 137], ["01.27", "12:22", "voice", 46], ["01.27", "17:10", "voice", 36], ["02.02", "14:29", "voice", 1282], ["02.06", "16:28", "voice", 2329], ["02.06", "16:32", "voice", 252], ["02.08", "14:23", "voice", 187], ["02.09", "15:59", "video", 324], ["02.10", "16:59", "video", 801], ["02.10", "17:24", "video", 1318], ["02.17", "01:38", "voice", 3080], ["02.19", "23:00", "voice", 36], ["02.20", "00:24", "voice", 4604], ["02.20", "16:02", "video", 923], ["02.21", "23:13", "voice", 240], ["02.25", "18:38", "voice", 133], ["02.25", "23:02", "voice", 3407], ["02.26", "00:23", "voice", 163], ["02.28", "21:21", "voice", 1111], ["03.02\u201303", "00:18 \u524d", "voice", 2178], ["03.04", "21:39", "voice", 213], ["03.07", "15:15", "voice", 205], ["03.07", "15:27", "voice", 422], ["03.07", "15:59", "voice", 70], ["03.07", "21:14", "voice", 2588], ["03.09", "20:55", "voice", 259], ["03.09", "21:33", "voice", 2258], ["03.10", "14:55", "voice", 432], ["03.10", "17:29", "voice", 105], ["03.10", "17:35", "voice", 314], ["03.09\u201310", "\u65f6\u523b\u672a\u8be6", "video", 328], ["03.12", "10:36", "voice", 93], ["03.14", "12:52", "voice", 46], ["03.14", "15:29", "voice", 122], ["03.21", "20:15", "voice", 2912], ["03.22", "21:40", "voice", 21], ["03.22", "21:54", "voice", 836], ["03.22", "23:12", "voice", 4124], ["03.26", "23:04", "voice", 1459], ["03.26", "23:38", "voice", 1827], ["03.29", "00:07", "voice", 4978], ["03.29", "23:16", "voice", 344], ["04.01", "12:32", "voice", 978], ["04.04", "11:41", "voice", 85], ["04.06", "12:17", "voice", 61], ["04.07", "13:18", "video", 156], ["04.08", "12:16", "voice", 375], ["04.08", "15:29", "voice", 392], ["\u7ea604.08", "15:29 \u524d", "voice", 114], ["04.08", "16:30", "video", 3656], ["04.16", "09:41", "voice", 1165], ["04.16", "10:01", "voice", 738], ["04.19", "14:22", "voice", 102], ["04.21", "23:00", "video", 4869], ["04.22", "23:50", "voice", 30], ["04.23", "10:02", "video", 28], ["04.24", "10:27", "voice", 437], ["04.25", "10:56", "voice", 2625], ["04.28", "11:01", "voice", 2962], ["04.29", "20:44", "voice", 433], ["04.28\u201329", "20:44 \u524d", "voice", 11], ["04.28\u201329", "20:44 \u524d", "voice", 71], ["\u7ea604.29", "22:19 \u524d", "voice", 129], ["05.01", "20:10", "voice", 3487], ["05.01", "23:51", "voice", 472], ["05.02", "22:39", "voice", 1046], ["05.06", "15:37", "voice", 1059], ["05.07", "20:50", "voice", 842], ["05.11", "13:35", "voice", 638], ["05.13", "19:22", "voice", 94], ["05.14", "18:23", "voice", 15], ["05.19", "17:05", "voice", 197], ["05.20", "17:16", "voice", 22], ["05.29", "13:49", "voice", 257], ["05.29", "23:46", "voice", 12], ["05.29", "23:55", "voice", 585], ["05.30", "01:33", "voice", 3689], ["05.30", "16:13", "voice", 230], ["06.01", "14:43", "voice", 518], ["06.02", "14:54", "voice", 5193], ["06.03", "00:03", "video", 1090], ["06.04", "15:18", "video", 3631], ["06.04", "21:03", "voice", 591], ["06.05", "22:39", "video", 392], ["06.06", "20:19", "video", 234], ["06.09", "22:06", "voice", 3636], ["06.13", "17:58", "voice", 380], ["06.14", "20:49\u201321:12", "voice", 986], ["06.14", "21:13", "video", 230], ["06.15", "07:42", "video", 115], ["06.15", "10:51", "video", 107], ["06.17", "19:56", "voice", 3290], ["06.17", "22:11", "video", 121], ["06.18", "19:25", "voice", 1060], ["06.19", "12:19", "voice", 103], ["06.19", "16:15", "voice", 3145], ["06.20", "19:27", "video", 1403], ["06.20", "21:34", "video", 2593], ["06.21", "14:48", "video", 401], ["06.21", "14:48\u201314:53", "video", 87], ["06.21", "16:56\u201317:55", "video", 23], ["06.21", "20:40", "video", 6705], ["06.22", "02:48\u201302:57", "voice", 2679], ["06.22", "09:28", "voice", 45], ["06.22", "11:35", "voice", 35], ["06.22", "12:55\u201313:18", "video", 140], ["06.23", "15:12", "voice", 1824], ["06.24", "16:51", "voice", 90], ["06.25", "14:41", "voice", 330], ["06.26", "13:31", "voice", 644], ["06.26", "21:05", "voice", 1945], ["06.29", "14:34", "video", 16], ["06.29", "15:52", "video", 3989], ["06.30", "13:03", "video", 425], ["07.01", "13:27", "video", 502], ["07.02", "13:15", "voice", 159], ["07.02", "19:40", "voice", 2078], ["07.03", "13:53", "voice", 309], ["07.03", "19:23", "video", 302], ["07.04", "16:27", "voice", 4945], ["07.04", "23:04", "voice", 3197], ["07.05", "19:28\u201319:56", "voice", 2377], ["07.06", "15:45", "video", 407], ["07.06", "20:45", "video", 1517], ["07.09", "09:44", "voice", 380], ["07.13", "11:26", "video", 373], ["07.15", "17:08", "voice", 3372], ["07.15", "19:53", "voice", 2608], ["07.15", "21:42", "voice", 929], ["07.16", "15:49\u201316:13", "voice", 854], ["07.16", "20:14", "video", 3908], ["07.17", "17:18", "video", 932], ["07.18", "15:04", "voice", 4759], ["07.18", "16:59", "video", 2542], ["07.18", "16:59\u201317:02", "voice", 19], ["07.18", "17:30", "voice", 1451], ["07.18", "20:34\u201322:35", "voice", 156], ["07.19", "17:10", "voice", 965], ["07.19", "20:05", "voice", 5099], ["07.20", "17:01", "voice", 1056], ["07.20", "20:07", "voice", 2350], ["07.21", "17:06", "voice", 3142], ["07.22", "14:27", "voice", 1459], ["07.24", "14:47", "voice", 874], ["07.24", "22:29", "voice", 222], ["07.29", "22:04", "voice", 1622], ["07.29", "22:13", "voice", 508], ["07.30", "09:54", "voice", 385], ["07.30", "12:44", "voice", 1323], ["07.31", "14:44", "voice", 1419], ["08.01", "15:25", "voice", 25], ["08.01", "15:47", "voice", 581], ["08.01", "22:18", "voice", 886], ["08.02", "21:03", "voice", 191], ["08.05", "19:57", "voice", 181], ["08.05", "20:51\u201321:49", "voice", 2987], ["08.05", "23:20", "voice", 213], ["08.06", "16:35", "voice", 37], ["08.06", "16:49", "voice", 752], ["08.07", "19:10", "voice", 1471], ["08.07", "22:26", "voice", 1], ["08.07", "22:26", "voice", 5], ["08.08", "18:40", "video", 723], ["08.08", "19:34", "video", 60], ["08.10", "17:29\u201321:28", "video", 297], ["08.11", "10:37", "video", 2074], ["08.12", "13:45", "video", 117], ["08.13", "13:37", "video", 1002], ["08.14", "12:00", "voice", 1279], ["08.14", "13:11", "voice", 968], ["08.14", "20:28", "voice", 1667], ["08.15", "19:40", "video", 1200], ["08.16", "13:10", "voice", 34], ["08.18", "16:35", "voice", 3604], ["08.18", "22:02", "voice", 2276], ["08.19", "20:02\u201320:46", "video", 130], ["08.20", "16:13", "voice", 521], ["08.24", "17:19", "voice", 367], ["08.24", "17:25\u201318:36", "voice", 1176], ["08.24", "19:54", "voice", 521], ["08.25", "20:23", "video", 4683], ["08.26", "16:58", "voice", 695], ["08.27", "18:56", "video", 239], ["08.27", "19:03", "video", 390], ["08.28", "12:02", "voice", 4525], ["08.28", "17:00", "voice", 3366], ["08.29", "19:44", "voice", 2167], ["08.29", "21:07", "voice", 336], ["08.30", "18:59", "video", 121], ["08.30", "20:01", "voice", 387], ["08.30", "21:32", "voice", 873], ["08.30", "21:49\u2013\u6b21\u65e500:39", "voice", 1077], ["08.31", "16:30", "voice", 1099], ["09.01", "16:33", "voice", 988], ["09.01", "20:54", "voice", 29], ["09.05", "19:30", "video", 500], ["09.09", "17:56\u201318:38", "voice", 172], ["09.09", "18:48", "voice", 1653], ["09.10", "11:12", "voice", 331], ["09.13", "15:15", "voice", 1800], ["09.15", "13:56", "voice", 302], ["09.15", "14:59", "voice", 1083], ["09.16", "11:51", "voice", 1598], ["09.17", "19:54", "voice", 44], ["09.17", "21:47", "voice", 6749], ["09.18", "19:24", "voice", 4386], ["09.19", "12:45", "voice", 2081], ["09.23", "12:25", "voice", 409], ["09.23", "15:45", "voice", 2382], ["09.23", "23:27", "voice", 2308], ["09.24", "14:38", "voice", 1328], ["09.24", "17:34", "voice", 330], ["09.25", "15:22", "voice", 109], ["09.25", "16:05", "voice", 761], ["09.25", "16:05\u201316:42", "voice", 368], ["09.25", "17:11", "voice", 3649], ["09.26", "13:43", "voice", 677], ["09.26", "14:59", "voice", 42], ["09.26", "16:37", "voice", 5903], ["09.27", "16:24", "voice", 549], ["09.29", "13:30", "voice", 913], ["10.01", "21:50", "voice", 3237], ["10.03", "20:30", "voice", 491], ["10.04", "16:47", "voice", 376], ["10.04", "17:21", "voice", 1905], ["10.04", "21:30", "voice", 428], ["10.08", "14:12", "voice", 4276], ["10.08", "21:21", "voice", 4470], ["10.09", "19:14", "voice", 429], ["10.09", "20:13", "voice", 3533], ["10.10", "13:08", "voice", 260], ["10.12", "21:35 \u5de6\u53f3", "video", 4555], ["10.13", "15:00", "voice", 994], ["10.13", "20:21", "video", 62], ["10.13", "21:54", "video", 5525], ["10.14", "16:52", "voice", 3233], ["10.15", "16:05", "voice", 1502], ["10.15", "18:36", "voice", 150], ["10.17", "20:52", "voice", 339], ["10.19", "20:28", "voice", 348], ["10.19", "20:54", "voice", 1603], ["10.20", "19:56", "voice", 59], ["10.23", "12:15", "voice", 42], ["10.24", "12:39", "voice", 21], ["10.27", "12:06", "voice", 40], ["10.27", "12:06", "voice", 68], ["11.03", "16:59", "video", 3471], ["11.05", "16:50", "video", 479], ["11.05", "20:58", "video", 21], ["11.05", "21:44", "video", 2437], ["11.07", "12:39", "voice", 599], ["11.07", "19:14", "video", 2592], ["11.08", "14:11", "voice", 38], ["11.08", "21:04", "voice", 2827], ["11.09", "17:34", "voice", 2399], ["11.09", "17:47", "voice", 455], ["11.09", "19:18", "voice", 288], ["11.11", "11:44", "video", 5386], ["11.11", "21:23", "voice", 5429], ["11.12", "10:23", "voice", 90], ["11.12", "11:25\u201317:25", "voice", 8448], ["11.15", "12:40", "voice", 861], ["11.15", "13:45\u201316:47", "voice", 3531], ["11.15", "16:47", "voice", 1973], ["11.15", "21:26", "voice", 1265], ["11.21", "19:57", "voice", 3112], ["11.21", "21:02", "voice", 3072], ["11.22", "12:10\u201314:44", "voice", 119], ["11.23", "16:43 \u5de6\u53f3", "voice", 428], ["11.23", "21:39", "video", 7930], ["11.25", "12:25", "voice", 16], ["11.26", "15:01", "voice", 1797], ["11.28", "19:45", "video", 39], ["11.28", "20:39", "video", 3186], ["11.28", "21:54", "voice", 2684], ["11.30", "11:15", "voice", 813], ["11.30", "19:34", "video", 2418], ["11.30", "21:09", "video", 5807], ["12.01", "14:46", "video", 1855], ["12.01", "17:15", "voice", 881], ["12.01", "18:33", "video", 425], ["12.02", "10:20", "video", 5004], ["12.02", "11:57", "voice", 999], ["12.03", "13:44", "voice", 1277], ["12.06", "20:07", "voice", 33], ["12.06", "21:17", "voice", 4006], ["12.06", "22:43", "voice", 4206], ["12.11", "17:00", "voice", 95], ["12.16", "13:02", "voice", 150], ["12.19", "17:40", "voice", 2713], ["12.21", "00:28", "video", 16801], ["12.21", "14:53", "video", 950], ["12.23", "20:03", "video", 1585], ["12.23", "20:33", "video", 1266], ["12.23", "21:40", "video", 3680], ["12.24", "16:46", "voice", 1054], ["12.26", "20:04", "voice", 701], ["12.27", "14:23", "voice", 3888], ["12.30", "09:53", "voice", 373], ["12.30", "22:31", "video", 6396]]}
+const clockText=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(t=>String(t).padStart(2,'0')).join(':')
+function mountCalls(){
+ const section=document.createElement('section')
+ section.id='calls'
+ section.innerHTML='<div id="kinds"></div><div id="total"></div><div id="connection"><canvas aria-hidden="true"></canvas><input type="range" id="phoneLine" min="0" step="1" aria-label="按日期浏览通话"></div><div id="callRecord" aria-live="polite"></div><div id="callNav"><button aria-label="上次通话">‹</button><button id="peak">本组最长</button><button aria-label="下次通话">›</button></div>'
+ extra.append(section)
+ const track=q('#phoneLine'),cv=q('#connection canvas'),ctx=cv.getContext('2d')
+ const kinds={all:'全部',voice:'语音',video:'视频'}
+ let group,peak,chosen
+ function chart(){
+  const {width,height}=cv.getBoundingClientRect(),scale=Math.min(2,window.devicePixelRatio)
+  if(!width||!height)return
+  cv.width=width*scale;cv.height=height*scale;ctx.scale(scale,scale)
+  const span=(width-22)/Math.max(1,group.length-1),middle=height/2
+  const max=group[peak][3]
+  ctx.beginPath();ctx.moveTo(0,middle);ctx.lineTo(width,middle)
+  ctx.strokeStyle='#f9edd76b';ctx.stroke()
+  group.forEach((item,i)=>{
+   const x=11+i*span
+   const size=4+Math.sqrt(item[3]/max)*Math.max(0,middle-14)
+   const warm=item[2]==='video',glow=warm?'#fac58b':'#a5e0df'
+   ctx.strokeStyle=ctx.fillStyle=i===chosen?'#fffbea':glow
+   ctx.globalAlpha=i===chosen?1:.73
+   ctx.lineWidth=Math.min(3.2,span*.42);ctx.lineCap='round'
+   ctx.beginPath();ctx.moveTo(x,middle-size*.87);ctx.lineTo(x,middle+size*.87);ctx.stroke()
+   ctx.beginPath()
+   const r=i===chosen?4:Math.min(span*.34,2.1)
+   if(warm)ctx.rect(x-r,middle-size-r,r*2,r*2)
+   else ctx.arc(x,middle-size,r,0,Math.PI*2)
+   ctx.fill()
+   if(i===chosen){
+    ctx.globalAlpha=.85;ctx.lineWidth=1;ctx.strokeStyle='#fff9d8'
+    ctx.beginPath();ctx.arc(x,middle-size,8,0,Math.PI*2);ctx.stroke()
+   }
+  })
+ }
+ function pick(i){
+  chosen=Math.max(0,Math.min(group.length-1,i))
+  track.value=chosen
+  const [d,t,mode,duration]=group[chosen]
+  const text=d+'　'+(t.includes('–')?'时刻未详':t)+'　·　'+kinds[mode]+'　'+clockText(duration)
+  q('#callRecord').textContent=text
+  q('#peak').textContent=chosen===peak?'这组里最长的一次':'回到最长的一次'
+  track.setAttribute('aria-valuetext',text)
+  chart()
+ }
+ function select(k){
+  group=calls.items.filter(x=>k==='all'||x[2]===k)
+  peak=group.reduce((best,x,i)=>x[3]>group[best][3]?i:best,0)
+  q('#kinds').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===k)))
+  q('#total').innerHTML='<small>累计时长 · 时 分 秒</small><strong>'+clockText(group.reduce((sum,x)=>sum+x[3],0))+'</strong>'
+  track.max=group.length-1
+  pick(peak)
+ }
+ for(const [k,label] of Object.entries(kinds)){
+   const b=document.createElement('button')
+   const count=calls.items.filter(x=>k==='all'||x[2]===k).length
+   b.dataset.kind=k;b.textContent=label+' '+count;b.disabled=!count
+   b.onclick=()=>select(k);q('#kinds').append(b)
+ }
+ track.oninput=()=>pick(+track.value)
+ q('#callNav').firstChild.onclick=()=>pick((chosen+group.length-1)%group.length)
+ q('#callNav').lastChild.onclick=()=>pick((chosen+1)%group.length)
+ q('#peak').onclick=()=>pick(peak)
+ select('all')
+ section.redraw=chart
+}
+
+
+const nodeList=[],chapters=[],strip=q('#strip'),cat=q('#cat'),extra=q('#extra'),view=q('#view'),route=q('#route')
+function add(key,when,title,caption,meet=0,side=0,trip=key){
+ const ids=photos.map((item,i)=>item.scene===key?i:-1).filter(i=>i>=0)
+ const group={key,when,title,caption,first:nodeList.length,count:ids.length||1,meet,side,trip}
+ chapters.push(group)
+ if(!ids.length)ids.push(-1)
+ ids.forEach((id,at)=>{
+  const shot=photos[id]
+  const stamp=shot?.time?(key==='nj'?shot.time:shot.time.slice(0,5)):''
+  const line=Array.isArray(caption)?caption[at]:caption
+  if(line==null)throw new Error('Missing photo caption '+key)
+  nodeList.push({...group,id,at,caption:stamp?stamp+'　·　'+line:line})
+ })
+}
+add('home','2026','开场','')
+add('jan','01.11','从午后到晚上',['下午的奶茶','街上的灯亮了'])
+add('jan2','01.27','送你离开上海',['托着下巴，笑一下','隔着玻璃，再看你一眼'])
+add('jx','04.04 – 07','一起去江西',['广场上的人群','春天的花园','从高处看江边','镜子里的我们','路边的摊位','晚饭上桌','把小花举给镜头看','穿着外套的合影'],1)
+add('sh','05.16 – 23','你来上海找我',['怀里的那束花','五月二十日的晚饭','蛋糕上的蜡烛','橱窗前','灯下的影子','隔着玻璃再看一眼'],1,-1)
+add('yy1','07.25 – 27','七月，去岳阳找你',['那天的晚霞','第二天下午的饮料','夜里的一桌饭','凌晨三点，屏幕还亮着'],1,1)
+add('waiting','09.01','又要见面了','那天晚上，我到了机场，等着飞去岳阳。',0,0,'yueyang')
+add('yy2','09.02 – 05','九月，再去岳阳',['天还没完全亮','七分钟后，云变红了','早上见到你，晚上一起吃饭','雕像下的照片','岳阳楼的碑文','夜里的两台屏幕','和熊猫隔着玻璃','一起坐车','傍晚的街口','岳阳东站，回上海了'],1,1,'yueyang')
+add('sept','09.24','九月二十四日','快到零点了，蛋糕还在桌上。')
+add('sh2','10.25','你又来上海了',['手里的两个小家伙','换个角度，再拍一张','花园前一晚的晚饭'],1,-1,'october')
+add('ribbon','10.26','第二天，去花园','拉动蝴蝶结，让两扇窗靠近。',0,0,'october')
+add('flowers','10.26','花园里的下午',['中午的合影','水边的花','花丛前的我们','白底的花裙','背后的蝴蝶结','镜头对准花园','一片黄白色的小花','靠近一点','站在花丛中间'],1,0,'october')
+add('gift','12.06','十二月的礼物','系着蝴蝶结的小包裹。')
+add('cake','12.10','南京 · 花和蛋糕',['番茄意面和炒饭','还有一份牛排','花和草莓蛋糕','玻璃柜里的小世界'],1,0,'nanjing')
+add('zoo','12.11','南京 · 逛动物园',['走进动物园','树枝上的小家伙','一团毛茸茸的背影','坐在大老虎旁边','晚上，热腾腾的一锅'],1,0,'nanjing')
+add('glass','12.12','隔着一层玻璃','南京的夜里，我们遇见了她。',1,0,'nanjing')
+add('nj','12.12','南京 · 十一秒',['她的尾巴竖了起来','转过脸看向我们','她站起来了'],1,0,'nanjing')
+add('catface','南京','小公主','以后我们养的第一只小猫，就叫小公主。',1,0,'nanjing')
+add('shops','12.13','南京 · 一起逛街',['午后坐一会儿','走到橱窗前','两个人的合影','一整排毛绒玩具','抬头，又看见它们','镜子里的合影'],1,0,'nanjing')
+add('snow','12.15','南京 · 下雪了',['雪里的合影','五秒后，镜头转向街道','屋檐下的雪','一只黄色的小家伙','橱窗里的面包','带着小家伙一起吃寿司'],1,0,'nanjing')
+add('calls','通话','已找回的通话','根据本人 Vicky 的不完全统计')
+add('words','用词','隔着屏幕','拨一下这些话。次数来自已核对的聊天文字片段。')
+add('last','12.31','今年的最后一天','不知道这会不会是最后一年异地。我想把这一年留住。')
+add('dawn','2027','新年快乐','哥哥，今年也想你。')
+
+const end=nodeList.length-1,first=k=>chapters.find(x=>x.key===k).first
+range.max=end
+const wordData=[['想你','230+',50],['抱抱','130+',32],['爱你','50+',17],['好想你','17',9],['哭哭','4',4],['吵架','30+',13]]
+let now=-1,word=0,wordTick=-1,inc=0,petTimer,selected=null,cache=[],lastFrame=0
+let panels=[],photoId=-1,pinned=-1
+function paintRoom(){
+ const i=Math.floor(p),t=p-i,start=nodeList[i],stop=nodeList[Math.min(i+1,end)],f=smooth(0,1,t)
+ const same=start.trip===stop.trip, dip=!same&&start.meet&&stop.meet?Math.pow(sin(PI*t),2):0
+ const joined=mix(start.meet,stop.meet,f)-dip
+ const callNight=1-smooth(0,1,Math.abs(p-first('calls')))
+ const airportNight=1-smooth(0,1,Math.abs(p-first('waiting')))
+ const night=smooth(first('glass')-1,first('glass'),p)*(1-smooth(first('shops')-1,first('shops'),p))+smooth(first('last')-1,first('last'),p)*(1-smooth(end-1,end,p))+callNight+airportNight
+ const oct=smooth(first('ribbon')-1,first('ribbon'),p)*(1-smooth(first('gift')-1,first('gift'),p))
+ const late=smooth(0,end-2,p)
+ const glimmer=smooth(end-1,end,p)
+ const frame=nodeList[Math.round(p)],cover=frame.key==='home'||frame.key==='last'||frame.key==='dawn'
+ let temp=mix(start.side,stop.side,f)
+ box(0,0,w,h,fade(0,0,0,h*.75,'#a5c9d2','#e4e6d9','#fff0ca'))
+ c.globalAlpha=.85*late+.14*glimmer;box(0,0,w,h,fade(0,0,0,h*.72,'#e6baa4','#ffedd0','#f9dba0'));c.globalAlpha=1
+ if(night){c.globalAlpha=night;box(0,0,w,h,fade(0,0,0,h*.89,'#11253c','#30475c','#be9377'))
+ seed=847;for(let j=0;j<92;j++)ellipse(w*random(),h*random()*.71,1,.95,'#f9eacb');c.globalAlpha=1}
+ q('main').style.color=night>.52?'#fff9e5':'#203c3c'
+ const intro=1-smooth(0,1,p)
+ const b=h*(.724-.025*intro),H=h*(.409+joined*.077+.098*intro),a=Math.min(w*(.15+.12*joined+.025*intro),H*(.334+joined*.17))
+ let dist=(1-joined)*Math.min(w*.278,H*.85),x=w*.5-dist,X=w*.5+dist
+ if(oct>.01){c.save();c.globalAlpha=oct;landscape(0);c.restore()}
+ for(let d of [-1,1]){
+  let xx=d<0?x:X
+  c.save();c.beginPath();c.rect(d<0?0:w*.5,0,w*.5,h);c.clip()
+  if(panels[d<0?0:1]){
+   let ww=a*2+U*.086,hh=H+U*.081
+   if(frame.key==='words')c.globalAlpha=.58
+   c.drawImage(panels[d<0?0:1],xx-a-U*.043,b-H-U*.0405,ww,hh)
+  }
+  c.restore()
+ }
+ box(0,b+.015*U,w,h,fade(0,b,0,h,night>.6?'#626064':'#e0c8a6','#7c8074','#243b38'))
+ for(let d of [-1,1]){
+ let xx=d<0?x:X
+ c.beginPath();c.moveTo(xx-a,b+.018*U);c.lineTo(xx+a,b+.018*U);c.lineTo(xx+a*2.3,h);c.lineTo(xx-a*1.1,h);fill('#ffefb64d')
+ }
+ if(oct>.001){
+ c.globalAlpha=oct
+ for(let j=0;j<3;j++){let z=clamp((p-first('ribbon'))/8)*(j+1)*.09;c.drawImage(layers[j],-w*z*.5,-h*z*.73,w*(1+z),h*(1+z))}
+ c.globalAlpha=1
+ }
+ if(callNight){
+  c.globalAlpha=callNight
+  box(0,h*.19,w,h*.81,fade(0,h*.19,0,h,'#132a4000','#10253cf2','#12293ef7','#142b3ded','#0c1d2d'))
+  c.globalAlpha=1
+ }
+ if(frame.key==='words'){
+ const left=x-a*.62,right=X+a*.62
+ seed=785
+ for(let k=0;k<6;k++){
+   let yy=h*(.3625+k*.075)
+  for(let j=0;j<wordData[k][2];j++){
+   let v=(random()-.5)*U*.13,amp=k===word?inc*U*.08:0
+   c.beginPath();c.moveTo(left,yy+v);c.bezierCurveTo(left+(right-left)*.28,yy-v+amp,right-(right-left)*.21,yy+v-amp,right,yy-v)
+   pen(k===word?'#a733204d':'#35434325',.92)
+  }
+  let backing=c.createRadialGradient(w*.5,yy,0,w*.5,yy,Math.min(w*.32,U*.20))
+  backing.addColorStop(0,'#fff8e6');backing.addColorStop(.52,'#fff8e6db');backing.addColorStop(1,'#fff8e600')
+  box(0,yy-h*.04,w,h*.08,backing)
+ }
+ }else if(frame.key==='ribbon'||frame.key==='home'||frame.key==='last'||frame.key==='dawn'){
+ let ty=b-H*.52
+ let v=frame.key==='ribbon'?clamp(p-first('ribbon')):0
+ if(frame.key==='ribbon'){
+  ribbon(x-a*.76,X+a*.76,ty,v,0)
+ }else{
+  let bx=w*.5+Math.min(w*.178,U*.19),by=h*(.327-.112*intro)
+  for(let tip of [x-a*.76,X+a*.76]){
+   c.beginPath();c.moveTo(tip,b-H*.775)
+   c.bezierCurveTo(tip,b-H*.63,mix(tip,bx,.68),by+.065*h,bx,by)
+   pen('#9a3329',U*.0045);pen('#f67650',U*.0018)
+  }
+  bow(bx,by,U*.028,0)
+ }
+ }else if(frame.key==='waiting'){
+  const flight=.41+.46*clamp(p-first('waiting')),width=X-x
+  const mid=x+width*flight,baseY=b-H*.34,rise=baseY-h*.23
+  const top=baseY-2*rise*flight*(1-flight)
+  c.save()
+  c.strokeStyle='#ffffed';c.lineWidth=1.6;c.setLineDash([3,6]);c.beginPath()
+  c.moveTo(x,b-H*.34);c.quadraticCurveTo((x+X)*.5,h*.23,X,b-H*.34);c.stroke()
+  c.translate(mid,top);c.rotate(Math.atan2(2*rise*(2*flight-1),width));c.scale(U*.002,U*.002)
+  path('M-14 0 L-18 -6 L-14 -6 L-10 -2 L-3 -2 L-10 -15 L-6 -15 L5 -2 L13 -2 Q22 0 13 2 L5 2 L-6 15 L-10 15 L-3 2 L-10 2 L-14 6 L-18 6Z','#fff9e0')
+  c.restore()
+ }else if(temp!==0){
+ let s=clamp(t*1.3),tx=mix(w*.5-temp*dist,w*.5+temp*dist,s)
+ ellipse(tx,b+U*.024,U*.025,U*.007,'#974329')
+ }
+ if(frame.key==='flowers'){
+ seed=11
+ for(let j=0;j<23;j++){let l=random(),v=random();ellipse(w*l,h*(.3+.47*v+.045*sin(p*2+v*15)),U*.01,U*.004,j%2?'#fffadbc9':'#ffb58aeb',l*23+p)}
+ bow(w*.5,h*.805,U*.032,0)
+ if(pinned>=0)bloom(w*.5,h*.805,U*.022,colors[pinned],.12)
+ }
+ box(0,h*.732,w,h*.268,fade(0,h*.732,0,h,'#132b2400','#142c29ba','#112727ff'))
+ let big=clamp(1-Math.min(p,Math.abs(p-first('glass')),Math.abs(p-first('last')),Math.abs(p-end)))
+ if(p>=end-1)big=1
+ let small=Math.min(w*.197,h*.128)
+ let size=mix(small,Math.min(w*(.57+.09*intro),h*(frame.key==='glass'?.445:.396+.048*intro)),big)
+ let edge=w<h*.88?.102:.146
+ let catX=mix(temp===1?w*(1-edge):w*edge,w*.5-size*.04,big)
+ if(frame.key==='words')catX=w*.115
+ cat.style.cssText='width:'+size+'px;left:'+catX+'px;top:'+h*(.855-.033*big)+'px'
+ cat.hidden=frame.key==='calls'
+}
+function buildPanels(){
+ panels=[]
+ let a=Math.min(w*.15,h*.409*.334),H=h*.409,b=h*.724
+ for(let side of [-1,1]){
+  let cv=document.createElement('canvas'),ww=a*2+U*.086,hh=H+U*.081
+  cv.width=ww*dpr;cv.height=hh*dpr;c=cv.getContext('2d');c.scale(dpr,dpr);c.translate(-w*.5+a+U*.043,-b+H+U*.0405)
+  windowView(side,w*.5,b,a,H,0,0);panels.push(cv)
+ }
+ c=ctx
+}
+
+
+
+const bgm=q('#bgm'),toggle=q('#toggle'),volume=q('#volume'),player=q('#player')
+let musicChoice=false,gainNode,musicCtx
+function level(){
+ const value=Number(volume.value)/100
+ if(gainNode)gainNode.gain.setTargetAtTime(value,musicCtx.currentTime,.015)
+ else bgm.volume=value
+ volume.setAttribute('aria-valuetext',volume.value+'%')
+ volume.title='音乐音量 '+volume.value+'%'
+}
+level()
+volume.oninput=level
+function reflectMusic(){
+ const active=!bgm.paused&&!bgm.error
+ toggle.setAttribute('aria-pressed',String(active))
+ toggle.title=active?'暂停音乐':'播放音乐'
+ toggle.setAttribute('aria-label',toggle.title)
+}
+for(const event of ['play','playing','pause','error'])bgm.addEventListener(event,reflectMusic)
+async function beginMusic(manual=false){
+ if(!manual&&musicChoice)return
+ try{
+  if(!gainNode&&Math.abs(bgm.volume-Number(volume.value)/100)>.001&&window.AudioContext){
+   musicCtx=new AudioContext()
+   const gain=musicCtx.createGain()
+   gain.gain.value=Number(volume.value)/100
+   musicCtx.createMediaElementSource(bgm).connect(gain).connect(musicCtx.destination)
+   gainNode=gain
+  }
+  if(musicCtx?.state==='suspended')musicCtx.resume().catch(()=>{})
+  await bgm.play()
+  musicChoice=true
+ }catch{
+  reflectMusic()
+  toggle.title='点按播放音乐'
+ }
+}
+toggle.onclick=()=>{
+ musicChoice=true
+ if(bgm.paused)beginMusic(true)
+ else bgm.pause()
+}
+for(const dialog of [route,view]){
+ new MutationObserver(()=>{
+  if(dialog.open)dialog.append(player)
+  else if(player.parentNode===dialog)q('header').insertBefore(player,q('#map'))
+ }).observe(dialog,{attributes:true,attributeFilter:['open']})
+}
+reflectMusic()
+
+function film(){
+ const keep=new Set(),compact=w<h*.88
+ for(let j=Math.max(0,Math.floor(p)-2);j<=Math.min(Math.ceil(p)+2,end);j++){
+ const a=nodeList[j],delta=j-p,d=Math.abs(delta)
+ if(a.id<0||d>1.85)continue
+ let photo=photos[a.id]
+ const focus=nodeList[Math.round(p)]
+ let alpha=focus.id>=0&&a.trip===focus.trip?1:1-smooth(.22,.98,d)
+ if(alpha<.01)continue
+ keep.add(j)
+ if(!cache[j]){
+ let button=document.createElement('button'),img=document.createElement('img')
+ img.alt=a.title+' · '+(a.at+1);img.src=photo.src;button.className='frame';button.append(img);button.dataset.pos=j
+ cache[j]=button;strip.append(button)
+ }
+ let curr=cache[j],r=photo.w/photo.h
+ let W=Math.min(w*(compact?.741:.516),h*(compact?.471:.49)*r),H=W/r
+ let shift=Math.min(1,d),z=1-.27*shift
+ let X=(compact?.752:Math.min(.54,.42*h/w+.129))*w*delta
+ let Y=h*.026*shift+sin((j+3)*1.13)*U*.006
+ const turn=-delta*18,angle=delta*5+sin(2.3*j)*1.3
+ curr.style.cssText='width:'+(W+10)+'px;height:'+(H+10)+'px;z-index:'+(200-Math.round(d*99))+';transform:translate(-50%,-50%) translate('+X+'px,'+Y+'px) rotateY('+turn+'deg) rotate('+angle+'deg) scale('+z+');opacity:'+(alpha*(1-.46*shift)*(1-smooth(1.04,1.84,d)))
+ curr.tabIndex=d<.5?0:-1
+ }
+ cache.forEach((el,i)=>{if(el&&!keep.has(i)){el.remove();cache[i]=null}})
+}
+function draw(){
+ let i=Math.round(p),a=nodeList[i],key=a.key
+ if(now!==i){
+ now=i
+ cat.classList.remove('pet')
+ q('#title').hidden=key==='home'
+ q('h1').textContent=key==='home'?'':a.title;q('#caption').textContent=a.caption
+ q('#title').classList.toggle('callTitle',key==='calls')
+ if(key==='calls'){
+  const n=document.createElement('strong')
+  n.textContent=calls.items.length
+  q('h1').replaceChildren('我们至少打了 ',n,' 次电话')
+ }
+ q('#when').hidden=key==='home'
+ let stamp=a.id>=0?photos[a.id].date:a.when
+ q('#when').textContent=stamp
+ range.setAttribute('aria-valuetext',a.title+' '+stamp)
+ q('#next').textContent=({home:'走进这一年',ribbon:'牵起丝带',glass:'看看她',last:'打开 2027',dawn:'再走一遍',catface:'去逛街 →',words:'去跨年 →'})[key]||(a.at===a.count-1?'继续 →':'下一张 →')
+ q('#back').style.visibility=i===0?'hidden':'visible'
+ let msg=({home:'摸摸小猫  ·  向左滑动或滚动',ribbon:'沿丝带向左滑动',words:'词语出现次数，含重叠用词',glass:'摸摸她，听听呼噜声',last:'把时间拨向明年 →',dawn:'摸摸小公主',catface:'点开看大眼睛'})[key]
+ const count=a.count>1?(a.at+1)+' / '+a.count+'　':''
+ q('#hint').textContent=key==='flowers'?count+'点花，别在蝴蝶结上':msg||(a.id>=0?count+'点照片放大':'')
+ if(key==='yy1'&&a.at===0)q('#hint').textContent=count+'7 月 25 日 · 出发去岳阳'
+ if(key==='yy1'&&a.at===a.count-1)q('#hint').textContent=count+'7 月 27 日 · 返程日'
+ if(key==='waiting'){q('#hint').textContent='9 月 2 日清晨，飞抵岳阳';q('#next').textContent='看天亮 →'}
+ if(key==='yy2'&&a.at===1)q('#hint').textContent='早上 9:37，我们已经见面了'
+ if(key==='calls')q('#hint').textContent='1–6 月主要来自零散截图　·　左右拨动查看'
+ extra.replaceChildren()
+ if(key==='calls')mountCalls()
+ if(key==='words'){
+ let div=document.createElement('div');div.id='words'
+ wordData.forEach(([label,num],k)=>{
+ let btn=document.createElement('button');btn.innerHTML=label+'<small>'+(k===word?num+' 次':'')+'</small>'
+ btn.classList.toggle('active',word===k);btn.onclick=()=>pluck(k)
+ div.append(btn)})
+ extra.append(div)}
+ }
+ range.value=p;paintRoom();film()
+}
+function pluck(k){
+ word=k;cancelAnimationFrame(wordTick)
+ q('#words').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===k);b.querySelector('small').textContent=i===k?wordData[i][1]+' 次':''})
+ let start=performance.now()
+ function beat(t){let v=(t-start)/810;inc=reduced?0:sin(6*PI*v)*Math.max(0,1-v);if(nodeList[now].key==='words'){paintRoom();if(v<1&&!reduced)wordTick=requestAnimationFrame(beat)}}
+ beat(start)
+}
+function move(n,animate=true){
+ cancelAnimationFrame(raf);target=Math.min(end,Math.max(0,n))
+ if(!animate||reduced||Math.abs(target-p)>3){p=target;draw();return}
+ let origin=p,t0=performance.now(),dt=Math.abs(target-origin)*(nodeList[now]?.key==='ribbon'?1200:530)+135
+ function tick(t){p=mix(origin,target,smooth(0,1,(t-t0)/dt));draw();if(t-t0<dt)raf=requestAnimationFrame(tick)}
+ raf=requestAnimationFrame(tick)
+}
+function step(d){
+ if(d>0&&now===0)beginMusic()
+ move(d===1&&target===end?0:Math.round(target)+d)
+}
+q('#next').onclick=()=>step(1);q('#back').onclick=()=>step(-1)
+range.oninput=()=>move(+range.value,false);range.onchange=()=>{if(+range.value>.5)beginMusic();move(Math.round(+range.value))}
+q('#map').onclick=()=>{move(now,false);route.showModal();let s=q('#stops');s.replaceChildren()
+ chapters.forEach(a=>{let b=document.createElement('button');b.innerHTML='<small>'+a.when+'</small>'+a.title
+ b.setAttribute('aria-current',a.key===nodeList[now].key);b.onclick=()=>{route.close();move(a.first,false)};s.append(b)})
+ const active=s.querySelector('[aria-current=true]')
+ s.scrollTop=active.offsetTop-s.offsetTop-(s.clientHeight-active.offsetHeight)/2
+}
+function openPhoto(id){
+ photoId=(id+photos.length)%photos.length
+ let a=nodeList.find(x=>x.id===photoId),img=q('#large')
+ img.src=photos[photoId].src;img.alt=a.title
+ const pic=photos[photoId]
+ q('#info').textContent=pic.date+' '+pic.time+'　'+a.title+'　'+(photoId+1)+' / '+photos.length
+ if(!view.open)view.showModal()
+}
+view.onclose=()=>{let i=nodeList.findIndex(x=>x.id===photoId);if(i>=0)move(i,false)}
+document.querySelectorAll('.close').forEach(x=>x.onclick=()=>x.parentElement.close())
+q('#prevPic').onclick=()=>openPhoto(photoId-1);q('#nextPic').onclick=()=>openPhoto(photoId+1)
+let swipeX
+q('#large').onpointerdown=e=>swipeX=e.clientX
+q('#large').onpointerup=e=>{if(swipeX==null)return;let d=swipeX-e.clientX;swipeX=null;if(Math.abs(d)>35)openPhoto(photoId+Math.sign(d));else if(Math.abs(d)<6)view.close()}
+const kitten=new Image()
+const portrait=q('#sit').getContext('2d')
+const eyes=[[988,276,26,21,-.13],[1092,216,21,15,.85]]
+kitten.onload=()=>{
+ portrait.drawImage(kitten,0,0)
+}
+kitten.src=kittenTexture
+let eyeFrame,aimX=0,aimY=0
+function lookAt(dx,dy){
+ if(reduced||!kitten.naturalWidth)return
+ const len=Math.max(55,Math.hypot(dx,dy))
+ aimX=dx/len*4.5;aimY=dy/len*3.8
+ if(eyeFrame)return
+ eyeFrame=requestAnimationFrame(()=>{
+  eyeFrame=0
+  const ctx=portrait
+   for(const [x,y,rx,ry,tilt] of eyes){
+    const sx=x-32,sy=y-32
+    ctx.drawImage(kitten,sx,sy,64,64,x-32,y-32,64,64)
+    ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx,ry,tilt,0,Math.PI*2);ctx.clip()
+    ctx.drawImage(kitten,sx,sy,64,64,x-32+aimX,y-32+aimY,64,64)
+    ctx.restore()
+   }
+ })
+}
+let sound,purr,playing
+function rumble(){
+ if(!window.AudioContext)return
+ if(!sound){
+  sound=new AudioContext()
+  const rate=sound.sampleRate
+  purr=sound.createBuffer(1,Math.floor(rate*1.6),rate)
+  let samples=purr.getChannelData(0),phase=0,air=0
+  for(let i=0;i<samples.length;i++){
+   const t=i/rate,breath=Math.abs(Math.sin(Math.PI*t/.8))
+   phase+=(24+1.7*Math.sin(3.927*t))/rate
+   air+=.062*(Math.random()*2-1-air)
+   const pulse=Math.pow(.5+.5*Math.cos(phase*2*Math.PI),4)
+   samples[i]=Math.sin(Math.PI*t/1.6)*(.33+.67*breath)*(.12+.88*pulse)*(.068*Math.sin(phase*10*Math.PI)+air*.31)
+  }
+ }
+ if(sound.state==='suspended')sound.resume().catch(()=>{})
+ if(playing)return
+ playing=sound.createBufferSource()
+ playing.buffer=purr;playing.connect(sound.destination)
+ playing.onended=()=>playing=null
+ playing.start()
+}
+function pet(){
+ clearTimeout(petTimer);cat.classList.add('pet')
+ petTimer=setTimeout(()=>cat.classList.remove('pet'),1600)
+ rumble()
+}
+cat.onclick=pet
+q('#hint').onclick=()=>{
+ let a=nodeList[now]
+ if(a.key==='flowers'){pinned=(pinned+3)%colors.length;draw()}
+ else if(a.id>=0)openPhoto(a.id)
+ else if(a.key==='words')pluck((word+1)%wordData.length)
+ else if(a.key==='calls')q('#callNav').lastChild.click()
+ else if(['glass','dawn'].includes(a.key))pet()
+ else step(1)
+}
+const main=q('main')
+let lastScroll=0,blockTap=false
+main.onpointerdown=e=>{
+ if(e.target.closest('header,footer,#extra,#hint,#cat')||e.button!==0)return
+ move(p,false);press={x:e.clientX,y:e.clientY,start:p,el:e.target.closest('.frame'),moved:false};main.setPointerCapture(e.pointerId)
+}
+main.onpointermove=e=>{
+ const rect=cat.getBoundingClientRect()
+ lookAt(e.clientX-rect.x-rect.width*.83,e.clientY-rect.y-rect.height*.2)
+ if(!press)return
+ const a=press.x-e.clientX,b=press.y-e.clientY
+ if(Math.max(Math.abs(a),Math.abs(b))>6)press.moved=true
+ if(press.moved){
+ let delta=Math.abs(a)>Math.abs(b)?a/Math.min(w*.57,420):b/Math.min(h*.47,390)
+ if(nodeList[Math.round(press.start)].key==='ribbon'&&Math.abs(a)>Math.abs(b))delta=Math.abs(delta)
+ move(press.start+delta,false)
+ }
+}
+main.onpointerup=e=>{
+ if(!press)return
+ let d=p-press.start
+ if(press.moved){if(press.start===0&&d>.18)beginMusic();move(Math.abs(d)>.18&&Math.abs(d)<.54?Math.round(press.start)+Math.sign(d):Math.round(p))}
+ else if(press.el){let j=+press.el.dataset.pos;if(j===now)openPhoto(nodeList[j].id);else move(j)}
+ else if(nodeList[now].key==='flowers'&&e.clientY>h*.48){
+   let best=Infinity
+   for(let flower of flowers){
+     let zoom=1+clamp((p-first('ribbon'))/8)*(flower.j+1)*.09
+     let x=(flower.x-w*.5)*zoom+w*.5,y=(flower.y-h*.73)*zoom+h*.73
+     let distance=Math.hypot(x-e.clientX,y-e.clientY)-flower.sz*zoom
+     if(distance<best||distance<0){best=distance;pinned=flower.col}
+   }
+   draw()
+ }else if(['home','ribbon','last','dawn'].includes(nodeList[now].key))step(1)
+ else move(Math.round(p))
+ press=null
+}
+main.onpointercancel=()=>{press=null;move(Math.round(p))}
+strip.onclick=e=>{let b=e.target.closest('.frame');if(b&&e.detail===0)openPhoto(nodeList[+b.dataset.pos].id)}
+main.onwheel=e=>{
+ e.preventDefault();let t=performance.now(),v=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY
+ if(t-lastScroll<480||Math.abs(v)<3||target>=end&&v>0)return
+ lastScroll=t;step(Math.sign(v))
+}
+document.addEventListener('keydown',e=>{
+ if(route.open||e.target.matches('input'))return
+ let k=e.key,d=['ArrowRight','ArrowDown','PageDown'].includes(k)?1:['ArrowLeft','ArrowUp','PageUp'].includes(k)?-1:0
+ if(d){e.preventDefault();if(view.open)openPhoto(photoId+d);else step(d)}
+})
+function resize(){
+ w=canvas.clientWidth;h=canvas.clientHeight;U=Math.min(w*1.33,h);dpr=Math.min(devicePixelRatio,2,2100/w)
+ canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);makeLayers();buildPanels();draw();q('#calls')?.redraw()
+}
+noise();resize();window.addEventListener('resize',resize)
+</script></html>
